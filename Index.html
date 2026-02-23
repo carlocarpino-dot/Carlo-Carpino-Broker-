@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Carlo Carpino Mortgage Tool</title>
+<style>
+  /* --- STYLING --- */
+  body { 
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
+    background-color: #f4f7f6; 
+    margin: 0; 
+    padding: 15px; 
+    color: #333;
+  }
+  .container { 
+    max-width: 500px; 
+    margin: 0 auto; 
+    background: white; 
+    border-radius: 12px; 
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08); 
+    overflow: hidden;
+  }
+  
+  /* Video Header Styling */
+  .header-video-container {
+    position: relative;
+    width: 100%;
+    height: 220px; 
+    overflow: hidden;
+    background: #000;
+  }
+
+  .header-video-container video {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    min-width: 100%;
+    min-height: 100%;
+    width: auto;
+    height: auto;
+    transform: translate(-50%, -50%);
+    opacity: 0.8; 
+  }
+
+  .header-overlay {
+    position: relative;
+    z-index: 1;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.4); 
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+
+  .header-overlay h2 { margin: 0; font-size: 24px; text-shadow: 2px 2px 4px rgba(0,0,0,0.6); }
+  .header-overlay .name { font-weight: bold; font-size: 18px; margin-top: 5px; display: block; }
+  .header-overlay .company { font-size: 14px; opacity: 0.9; display: block; }
+  .header-overlay .contact { font-size: 14px; margin-top: 5px; }
+  .header-overlay a { color: #fff; text-decoration: none; font-weight: bold; border-bottom: 1px dotted #fff; }
+
+  /* Form Styling */
+  .form-padding { padding: 20px; }
+  .input-group { margin-bottom: 15px; }
+  label { display: block; font-size: 13px; font-weight: 700; color: #555; margin-bottom: 5px; }
+  
+  input, select { 
+    width: 100%; 
+    padding: 12px; 
+    border: 1px solid #ddd; 
+    border-radius: 8px; 
+    font-size: 16px; 
+    background: #fff;
+    box-sizing: border-box; 
+  }
+
+  .row-2-col { display: flex; gap: 10px; }
+  .col-half { flex: 1; }
+
+  .checkbox-group { display: flex; align-items: center; justify-content: space-between; background: #f9f9f9; padding: 10px; border-radius: 8px; border: 1px solid #eee; }
+  .checkbox-group input { width: auto; margin-right: 10px; transform: scale(1.5); }
+
+  button.calc-btn { 
+    width: 100%; 
+    background-color: #003366; /* Web Max Blue */
+    color: white; 
+    padding: 16px; 
+    border: none; 
+    border-radius: 8px; 
+    font-size: 18px; 
+    font-weight: bold; 
+    cursor: pointer; 
+    margin-top: 10px;
+  }
+  button.calc-btn:active { transform: scale(0.98); }
+
+  #results { display: none; background: #fff; border-top: 1px solid #eee; }
+  .result-row { padding: 15px 20px; border-bottom: 1px solid #f0f0f0; display: flex; justify-content: space-between; align-items: center; }
+  .result-row.highlight { background-color: #f0fdf4; }
+  .result-label { font-size: 14px; color: #666; }
+  .result-val { font-size: 16px; font-weight: bold; color: #333; }
+  .result-val.big { font-size: 24px; color: #28a745; }
+  .result-val.stress { color: #dc3545; } 
+
+  .actions { padding: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn-action { 
+    padding: 12px; 
+    border-radius: 6px; 
+    text-align: center; 
+    font-size: 14px; 
+    font-weight: 600; 
+    text-decoration: none; 
+    cursor: pointer; 
+    border: none;
+  }
+  .btn-sms { background: #34c759; color: white; }
+  .btn-copy { background: #007bff; color: white; grid-column: span 2; }
+  .btn-email { background: #5856d6; color: white; }
+
+</style>
+</head>
+<body>
+
+<div class="container">
+  
+  <div class="header-video-container">
+    <video autoplay muted loop playsinline>
+      <source src="1000019600.mp4" type="video/mp4">
+      Your browser does not support the video tag.
+    </video>
+    <div class="header-overlay">
+      <h2>Mortgage Planner</h2>
+      <span class="name">Carlo Carpino | Broker</span>
+      <span class="company">at Web Max Realty</span>
+      <span class="contact"><a href="tel:905-796-6661">905-796-6661</a></span>
+    </div>
+  </div>
+
+  <div class="form-padding">
+    
+    <div class="input-group">
+      <label>Purchase Price ($)</label>
+      <input type="number" id="price" placeholder="e.g. 800000" inputmode="numeric" oninput="syncDown('price')">
+    </div>
+
+    <div class="input-group">
+      <div class="row-2-col">
+        <div class="col-half">
+           <label>Down Pay (%)</label>
+           <input type="number" id="downPercent" placeholder="20" inputmode="decimal" oninput="syncDown('percent')">
+        </div>
+        <div class="col-half">
+           <label>Down Pay ($)</label>
+           <input type="number" id="downAmount" placeholder="160000" inputmode="numeric" oninput="syncDown('amount')">
+        </div>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <label>Interest Rate (%)</label>
+      <input type="number" id="rate" placeholder="4.99" step="0.01" inputmode="decimal">
+    </div>
+
+    <div class="input-group">
+      <label>Amortization (Years)</label>
+      <select id="amortization">
+        <option value="25">25 Years</option>
+        <option value="30">30 Years</option>
+        <option value="15">15 Years</option>
+        <option value="20">20 Years</option>
+      </select>
+    </div>
+
+    <div class="input-group">
+      <label>Payment Frequency</label>
+      <select id="frequency">
+        <option value="12">Monthly</option>
+        <option value="26">Bi-Weekly (Accelerated)</option>
+        <option value="52">Weekly</option>
+      </select>
+    </div>
+
+    <div class="checkbox-group">
+      <label for="isToronto" style="margin:0; cursor:pointer;">Property in Toronto (416)?</label>
+      <input type="checkbox" id="isToronto">
+    </div>
+
+    <button class="calc-btn" onclick="calculateAll()">Calculate</button>
+  </div>
+
+  <div id="results">
+    
+    <div class="result-row">
+      <span class="result-label">Total Mortgage Required</span>
+      <span class="result-val" id="resMortgage">$0</span>
+    </div>
+
+    <div class="result-row highlight">
+      <span class="result-label">YOUR PAYMENT</span>
+      <span class="result-val big" id="resPayment">$0.00</span>
+    </div>
+
+    <div class="result-row">
+      <span class="result-label">Qualifying Payment<br><small>(Stress Test @ <span id="stressRateDisp">5.25</span>%)</small></span>
+      <span class="result-val stress" id="resStress">$0.00</span>
+    </div>
+
+    <div class="result-row">
+      <span class="result-label">Land Transfer Tax Estimate</span>
+      <span class="result-val" id="resLTT">$0</span>
+    </div>
+
+    <div class="actions">
+      <button class="btn-action btn-sms" onclick="share('sms')">Text Quote</button>
+      <button class="btn-action btn-email" onclick="share('email')">Email Quote</button>
+      <button class="btn-action btn-copy" onclick="copyText()">📋 Copy Full Summary</button>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+function syncDown(source) {
+  let price = parseFloat(document.getElementById('price').value);
+  let percentBox = document.getElementById('downPercent');
+  let amountBox = document.getElementById('downAmount');
+  
+  if (!price) return;
+
+  if (source === 'price') {
+    let pct = parseFloat(percentBox.value);
+    if (pct) {
+      amountBox.value = (price * (pct / 100)).toFixed(0);
+    }
+  } 
+  else if (source === 'percent') {
+    let pct = parseFloat(percentBox.value);
+    if (!isNaN(pct)) {
+      amountBox.value = (price * (pct / 100)).toFixed(0);
+    }
+  } 
+  else if (source === 'amount') {
+    let amt = parseFloat(amountBox.value);
+    if (!isNaN(amt)) {
+      percentBox.value = ((amt / price) * 100).toFixed(2);
+    }
+  }
+}
+
+function calculateAll() {
+  let price = parseFloat(document.getElementById('price').value);
+  let rate = parseFloat(document.getElementById('rate').value);
+  let downAmt = parseFloat(document.getElementById('downAmount').value);
+  let years = parseFloat(document.getElementById('amortization').value);
+  let freq = parseInt(document.getElementById('frequency').value);
+  let isToronto = document.getElementById('isToronto').checked;
+
+  if (!price || !rate || isNaN(downAmt)) { alert("Please enter Price, Rate, and Down Payment"); return; }
+
+  let downPercent = (downAmt / price) * 100;
+  let loanAmount = price - downAmt;
